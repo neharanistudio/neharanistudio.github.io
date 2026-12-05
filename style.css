@@ -3987,3 +3987,39 @@ img{max-width:100%}
 .subcategory-nav-links .category-subcategory-chip{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:1px solid #f0c5d8;border-radius:999px;background:#fff8fb;color:#80546a;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
 .subcategory-nav-links .category-subcategory-chip:hover{background:#fce8f1;border-color:#e9a7c4;color:#c8427b}
 @media(max-width:600px){.subcategory-nav-links{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;scrollbar-width:none}.subcategory-nav-links::-webkit-scrollbar{display:none}}
+
+
+/* FINAL STOREFRONT GRID REPAIR — keep product cards full-width inside each grid cell */
+.featured-products { width:100%; }
+.featured-products .products-wrapper {
+  display:grid !important;
+  width:min(1320px,94%) !important;
+  max-width:1320px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  align-items:stretch !important;
+  gap:24px 18px !important;
+}
+.featured-products .products-wrapper > .product-item {
+  display:block !important;width:100% !important;min-width:0 !important;max-width:none !important;grid-column:auto !important;
+}
+.featured-products .product-item .product-card {
+  display:flex !important;flex-direction:column !important;width:100% !important;min-width:0 !important;max-width:none !important;
+}
+.featured-products .product-item .product-image {
+  display:block !important;width:100% !important;max-width:none !important;height:auto !important;aspect-ratio:.78 / 1 !important;flex:0 0 auto !important;overflow:hidden !important;
+}
+.featured-products .product-item .product-image img {
+  display:block !important;width:100% !important;height:100% !important;max-width:none !important;object-fit:cover !important;
+}
+.featured-products .product-item .product-info {display:block !important;width:100% !important;min-width:0 !important;}
+@media (min-width:769px) and (max-width:1100px) {
+  .featured-products .products-wrapper {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+}
+@media (max-width:768px) {
+  .featured-products .products-wrapper {width:92% !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:18px 12px !important;}
+  .featured-products .product-item .product-image {width:100% !important;aspect-ratio:.78 / 1 !important;height:auto !important;}
+  .featured-products .product-item .product-info {padding:10px 2px !important;}
+}
+@media (max-width:380px) {.featured-products .products-wrapper {gap:15px 9px !important;}}
