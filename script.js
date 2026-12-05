@@ -531,14 +531,31 @@ document.addEventListener("DOMContentLoaded", function () {
       "kids-accessories": ["kids-accessories","kids-eyewear","kids-socks","kids-watches","kids-hats-caps","kids-gloves-scarves","kids-hair-accessories","kids-bags","costumes-accessories","kids-backpacks","ties-belts-accessories","kids-keyrings-keychains","kids-buttons-pins"],
       "home-living": ["home-living","seasonal-decor","home-decor-products","lighting-accessories","dining-entertaining","kids-home-store","kitchen-utensils-supplies","kitchen-storage-organization","bedding","home-storage-organization","bath","closet-laundry-storage","couch-sofa-decor","rugs-mats","window-treatments-hardware","bakeware","kitchen-table-linens","cleaning-supplies","cookware","towels-shower-curtains","glassware-drinkware","blankets-throws","wall-art","travel-to-go-drinkware"]
     };
-    const matchingCategories = categoryGroups[selected] || [selected];
-    $$(".product-item").forEach(function (item) {
+    const categoryAliases = {
+      "womens-shoes": ["womens-heeled-sandals", "womens-sandals"],
+      "womens-clothing": ["dresses"],
+      "rings": ["rings", "womens-jewelry"]
+    };
+    const matchingCategories = categoryGroups[selected] || categoryAliases[selected] || [selected];
+    let visibleCount = 0;
+    $(".product-item").forEach(function (item) {
       const itemCategory = normalizeCategory(item.dataset.category);
       const visible = selected === "all" || matchingCategories.includes(itemCategory);
       item.hidden = !visible;
       item.style.display = visible ? "" : "none";
+      if (visible) visibleCount++;
     });
+    const noResults = $("#noCategoryResults");
+    if (noResults) {
+      noResults.hidden = selected === "all" || visibleCount > 0;
+      noResults.textContent = "No products in this subsection yet. New products will appear here when added.";
+    }
     if (searchInput) searchInput.value = "";
+    const heading = $("#featured-products .section-heading h2");
+    if (heading) {
+      const activeLink = document.querySelector('.sidebar [data-category="' + selected + '"]');
+      heading.textContent = selected === "all" ? "Curated For You" : (activeLink ? activeLink.textContent.trim() : "Products");
+    }
     $("#featured-products")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const normalizeSearch = function (value) {
@@ -654,8 +671,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const categoryLink = event.target.closest("a[data-category]");
     if (categoryLink && !categoryLink.classList.contains("sidebar-category-toggle")) {
       event.preventDefault();
-      filterProducts(categoryLink.dataset.category);
+      event.stopPropagation();
+      $(".sidebar [data-category]").forEach(function (item) { item.classList.remove("active"); });
+      categoryLink.classList.add("active");
+      filterProducts(categoryLink.dataset.category || "all");
       window.location.hash = "featured-products";
+      if (categoryLink.closest(".sidebar")) {
+        sidebar?.classList.remove("active");
+        menuOverlay?.classList.remove("active");
+        document.body.classList.remove("menu-open");
+      }
       return;
     }
     const categorySubcategory = event.target.closest(".category-subcategory-chip[data-category]");
@@ -727,15 +752,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   }
-  $$(".sidebar [data-category]").forEach(function (link) {
-    link.addEventListener("click", function (event) {
-      event.preventDefault();
-      $$(".sidebar [data-category]").forEach(function (item) { item.classList.remove("active"); });
-      link.classList.add("active");
-      filterProducts(link.dataset.category || "all");
-    });
-  });
-
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       closePanel(cartPanel); closePanel(wishlistPanel); closeSearchPopup();
